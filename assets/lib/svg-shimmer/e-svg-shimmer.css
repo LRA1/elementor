@@ -1,0 +1,144 @@
+/**
+ * SVG Shimmer Effect – Efect de licărire ca la bijuterii în lumină
+ *
+ * Activare în Elementor:
+ *   1. Câmpul "CSS Class" al widgetului → adaugă:  e-svg-shimmer
+ *   2. Opțional, în "Custom CSS" (Elementor Pro) ajustează variabilele:
+ *
+ *      {{WRAPPER}} .elementor-image {
+ *          --e-shimmer-duration : 3s;
+ *          --e-shimmer-delay    : 0s;
+ *          --e-shimmer-color    : rgba(255, 255, 255, 0.82);
+ *          --e-shimmer-angle    : 105deg;
+ *          --e-sparkle-1-x      : 28%;
+ *          --e-sparkle-1-y      : 22%;
+ *          --e-sparkle-2-x      : 68%;
+ *          --e-sparkle-2-y      : 58%;
+ *          --e-sparkle-3-x      : 45%;
+ *          --e-sparkle-3-y      : 75%;
+ *      }
+ */
+
+/* ─── Animații keyframe ──────────────────────────────────────────────── */
+
+/* Banda de lumină: trece de la stânga la dreapta, pauză, repetă */
+@keyframes e-svg-shimmer-sweep {
+	0%   { background-position: -150% center; }
+	55%  { background-position: 250% center; }
+	100% { background-position: 250% center; }
+}
+
+/* Scânteile principale: apar și dispar */
+@keyframes e-svg-sparkle-a {
+	0%,  36% { opacity: 0; transform: scale(0); }
+	50%       { opacity: 1; transform: scale(1); }
+	64%, 100% { opacity: 0; transform: scale(0); }
+}
+
+/* Pulsare subtilă de luminozitate și drop-shadow */
+@keyframes e-svg-glow {
+	0%,  100% { filter: brightness(1)    saturate(1); }
+	50%        { filter: brightness(1.15) saturate(1.2) drop-shadow(0 0 5px rgba(255, 255, 255, 0.4)); }
+}
+
+/* ─── Container imagine ──────────────────────────────────────────────── */
+
+/*
+ * .elementor-image devine baza pentru pseudo-elemente.
+ * overflow:hidden clipează banda de lumință la marginile imaginii.
+ * Nu se adaugă isolation sau z-index, astfel mix-blend-mode
+ * funcționează corect față de imagine.
+ */
+.e-svg-shimmer .elementor-image {
+	position: relative;
+	overflow: hidden;
+	display: inline-block; /* asigură că wrapper-ul învelește exact imaginea */
+}
+
+/* ─── Banda de lumină (sweep) ────────────────────────────────────────── */
+
+.e-svg-shimmer .elementor-image::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+
+	background: linear-gradient(
+		var(--e-shimmer-angle, 105deg),
+		transparent  0%,
+		transparent  20%,
+		rgba(255, 255, 255, 0.15) 32%,
+		var(--e-shimmer-color, rgba(255, 255, 255, 0.82)) 50%,
+		rgba(255, 255, 255, 0.15) 68%,
+		transparent  80%,
+		transparent  100%
+	);
+	background-size: 250% 100%;
+	background-repeat: no-repeat;
+
+	animation: e-svg-shimmer-sweep
+		var(--e-shimmer-duration, 3.2s)
+		cubic-bezier(0.4, 0, 0.2, 1)
+		var(--e-shimmer-delay, 0s)
+		infinite;
+
+	mix-blend-mode: overlay;
+	pointer-events: none;
+	z-index: 2;
+}
+
+/* ─── Scânteile – stele cu 4 raze la pozițiile definite ─────────────── */
+
+.e-svg-shimmer .elementor-image::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+
+	background-image:
+		/* Scânteie 1 – alb pur (reflexie directă) */
+		radial-gradient(circle 2.5px    at var(--e-sparkle-1-x, 28%) var(--e-sparkle-1-y, 22%), rgba(255, 255, 255, 1.0) 0%, transparent 100%),
+		radial-gradient(ellipse 1px 14px at var(--e-sparkle-1-x, 28%) var(--e-sparkle-1-y, 22%), rgba(255, 255, 255, 0.85) 0%, transparent 100%),
+		radial-gradient(ellipse 14px 1px at var(--e-sparkle-1-x, 28%) var(--e-sparkle-1-y, 22%), rgba(255, 255, 255, 0.85) 0%, transparent 100%),
+
+		/* Scânteie 2 – auriu cald (facetă laterală) */
+		radial-gradient(circle 2px      at var(--e-sparkle-2-x, 68%) var(--e-sparkle-2-y, 58%), rgba(255, 228, 132, 1.0) 0%, transparent 100%),
+		radial-gradient(ellipse 1px 10px at var(--e-sparkle-2-x, 68%) var(--e-sparkle-2-y, 58%), rgba(255, 228, 132, 0.80) 0%, transparent 100%),
+		radial-gradient(ellipse 10px 1px at var(--e-sparkle-2-x, 68%) var(--e-sparkle-2-y, 58%), rgba(255, 228, 132, 0.80) 0%, transparent 100%),
+
+		/* Scânteie 3 – albastru rece (reflexie prismă) */
+		radial-gradient(circle 1.8px    at var(--e-sparkle-3-x, 45%) var(--e-sparkle-3-y, 75%), rgba(190, 225, 255, 1.0) 0%, transparent 100%),
+		radial-gradient(ellipse 1px  8px at var(--e-sparkle-3-x, 45%) var(--e-sparkle-3-y, 75%), rgba(190, 225, 255, 0.75) 0%, transparent 100%),
+		radial-gradient(ellipse  8px 1px at var(--e-sparkle-3-x, 45%) var(--e-sparkle-3-y, 75%), rgba(190, 225, 255, 0.75) 0%, transparent 100%);
+
+	animation: e-svg-sparkle-a
+		var(--e-shimmer-duration, 3.2s)
+		ease-in-out
+		var(--e-shimmer-delay, 0s)
+		infinite;
+
+	mix-blend-mode: screen;
+	pointer-events: none;
+	z-index: 3;
+}
+
+/* ─── Pulsare pe imagine ─────────────────────────────────────────────── */
+
+.e-svg-shimmer .elementor-image img,
+.e-svg-shimmer .elementor-image svg {
+	display: block;
+	animation: e-svg-glow
+		var(--e-shimmer-duration, 3.2s)
+		ease-in-out
+		var(--e-shimmer-delay, 0s)
+		infinite;
+}
+
+/* ─── Accesibilitate ─────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+	.e-svg-shimmer .elementor-image::before,
+	.e-svg-shimmer .elementor-image::after,
+	.e-svg-shimmer .elementor-image img,
+	.e-svg-shimmer .elementor-image svg {
+		animation: none;
+	}
+}

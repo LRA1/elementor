@@ -501,6 +501,13 @@ class Frontend extends App {
 			$has_custom_file ? null : ELEMENTOR_VERSION
 		);
 
+		wp_register_style(
+			'elementor-svg-shimmer',
+			ELEMENTOR_ASSETS_URL . 'lib/svg-shimmer/e-svg-shimmer.css',
+			[],
+			ELEMENTOR_VERSION
+		);
+
 		/**
 		 * After frontend register styles.
 		 *
@@ -566,6 +573,7 @@ class Frontend extends App {
 		wp_enqueue_style( 'elementor-icons' );
 		wp_enqueue_style( 'elementor-animations' );
 		wp_enqueue_style( 'elementor-frontend' );
+		wp_enqueue_style( 'elementor-svg-shimmer' );
 
 		/**
 		 * After frontend styles enqueued.
